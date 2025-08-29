@@ -231,6 +231,8 @@ Module.register("MMM-transitfeed", {
             return one.stop_time - two.stop_time;
         };
 
+	Log.log([...new Set(trips.map(({ stop_time }) => new Date(stop_time).getDate()))]);
+
         // Convert stop_time back to a Date (lost in serialization from backend
         for (trip of trips) {
             trip.stop_time = new Date(trip.stop_time);
@@ -242,7 +244,15 @@ Module.register("MMM-transitfeed", {
 
         // Sort trips into the order the renderer wants
         trips = trips.sort(sortFunc);
+
+	const uniq_dates = [...new Set(trips.map(({ stop_time }) => new Date(stop_time).getDate()))];
+	const min_date = Math.min(...uniq_dates);
+	const thisDayTrips = this.trips.filter(({ stop_time }) => new Date(stop_time).getDate() === min_date);
+	Log.log(thisDayTrips);
+	const uniq_hours = thisDayTrips.map(({ stop_time }) => new Date(stop_time).getHours());
+	Log.log(uniq_hours);
         Log.log(trips)
+	// Log.log(trips.map(({ stop_time }) => new Date(stop_time).getDate()));
         // Cull trips from the past
         // (More than 15m ago to allow for realtime updates)
         this.trips = trips.filter(
